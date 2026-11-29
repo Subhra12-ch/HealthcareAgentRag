@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json.Nodes;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace AIHealthCareAgentPrj.Services;
@@ -9,7 +10,8 @@ namespace AIHealthCareAgentPrj.Services;
 public class HealthcareAgentService(
     IHttpClientFactory httpClientFactory,
     IOptions<AiSettings> options,
-    IWebHostEnvironment environment)
+    IWebHostEnvironment environment,
+    ILogger<HealthcareAgentService> logger)
 {
     private const string PineconeControlPlaneUrl = "https://api.pinecone.io";
     private const string PineconeApiVersion = "2025-01";
@@ -81,8 +83,9 @@ public class HealthcareAgentService(
             var answer = await GenerateAnswerAsync(instructions, history, question, match?.Description, context, cancellationToken);
             Messages.Add(new ChatMessage("Agent", answer));
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            logger.LogError(ex, "Failed to generate an answer for question: {Question}", question);
             Messages.Add(new ChatMessage("Agent", "Sorry, I couldn't process your request right now. Please try again shortly."));
         }
         finally
