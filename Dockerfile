@@ -12,5 +12,10 @@ FROM mcr.microsoft.com/dotnet/aspnet:8.0
 WORKDIR /app
 COPY --from=build /app .
 
+# Work around a known .NET 8 JIT SIGSEGV (exit 139) crash on some hosting
+# environments (e.g. Render) caused by the Write^Execute memory protection
+# feature not being fully supported by the underlying sandbox/kernel.
+ENV DOTNET_EnableWriteXorExecute=0
+
 # Render provides PORT; fall back to 10000 when it is not set.
 CMD ["sh", "-c", "ASPNETCORE_URLS=http://0.0.0.0:${PORT:-10000} exec dotnet AIHealthCareAgentPrj.dll"]
