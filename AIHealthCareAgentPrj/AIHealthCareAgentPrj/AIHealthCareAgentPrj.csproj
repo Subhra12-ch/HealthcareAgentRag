@@ -13,4 +13,11 @@
     <PackageReference Include="Pinecone.Client" Version="4.0.2" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Include="agentinstruction.md">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+  </ItemGroup>
+
 </Project>
