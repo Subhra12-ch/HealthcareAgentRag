@@ -1,0 +1,66 @@
+﻿@using AIHealthCareAgentPrj.Services
+@implements IDisposable
+@inject UserSession UserSession
+@inject NavigationManager Navigation
+
+<header class="top-navbar">
+    <div class="top-navbar-inner">
+        <a class="project-name" href="">AIHealthCareAgentPrj</a>
+
+        <nav class="menu-links" aria-label="Main navigation"></nav>
+
+        <div class="auth-links">
+            @if (UserSession.IsAuthenticated)
+            {
+                <div class="profile-dropdown @(isDropdownOpen ? "open" : "")">
+                    <button type="button" class="profile-toggle" @onclick="ToggleDropdown">
+                        <span class="profile-name">@UserSession.FullName</span>
+                    </button>
+                    @if (isDropdownOpen)
+                    {
+                        <div class="profile-dropdown-menu">
+                            <button type="button" class="dropdown-item logout-button" @onclick="HandleLogout">Logout</button>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <NavLink class="auth-link" href="signin">Login</NavLink>
+                <NavLink class="auth-link" href="register">Register</NavLink>
+            }
+        </div>
+    </div>
+</header>
+
+@code {
+    private bool isDropdownOpen;
+
+    protected override void OnInitialized()
+    {
+        UserSession.Changed += OnUserSessionChanged;
+    }
+
+    private void OnUserSessionChanged()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void ToggleDropdown()
+    {
+        isDropdownOpen = !isDropdownOpen;
+    }
+
+    private void HandleLogout()
+    {
+        isDropdownOpen = false;
+        UserSession.SignOut();
+        Navigation.NavigateTo("/", forceLoad: true);
+    }
+
+    public void Dispose()
+    {
+        UserSession.Changed -= OnUserSessionChanged;
+    }
+}
+

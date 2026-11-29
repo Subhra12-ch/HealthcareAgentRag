@@ -1,0 +1,90 @@
+@page "/register"
+@using System.ComponentModel.DataAnnotations
+@using AIHealthCareAgentPrj.Services
+@inject AuthService AuthService
+@inject UserSession UserSession
+@inject NavigationManager Navigation
+
+<PageTitle>Register</PageTitle>
+
+<div class="auth-card">
+<h1>Create account</h1>
+
+<EditForm Model="model" OnValidSubmit="HandleRegister">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="mb-3">
+        <label class="form-label">Full name</label>
+        <InputText class="form-control" @bind-Value="model.FullName" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Email</label>
+        <InputText class="form-control" @bind-Value="model.Email" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Password</label>
+        <InputText class="form-control" @bind-Value="model.Password" type="password" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Confirm password</label>
+        <InputText class="form-control" @bind-Value="model.ConfirmPassword" type="password" />
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(message))
+    {
+        <div class="alert @(isError ? "alert-danger" : "alert-success")">@message</div>
+    }
+
+    <button class="btn btn-primary" type="submit">Register</button>
+    <a class="btn btn-link" href="/signin">Already have an account?</a>
+</EditForm>
+</div>
+
+@code {
+    private RegisterModel model = new();
+    private string? message;
+    private bool isError;
+
+    private async Task HandleRegister()
+    {
+        if (model.Password != model.ConfirmPassword)
+        {
+            isError = true;
+            message = "Passwords do not match.";
+            return;
+        }
+
+        var result = await AuthService.RegisterAsync(model.FullName, model.Email, model.Password);
+        isError = !result.Success;
+        message = result.Message;
+
+        if (result.Success && result.User is not null)
+        {
+            UserSession.SignIn(result.User.Id, result.User.FullName, result.User.Email);
+            Navigation.NavigateTo("/chat");
+        }
+    }
+
+    private sealed class RegisterModel
+    {
+        [Required]
+        [StringLength(100)]
+        public string FullName { get; set; } = string.Empty;
+
+        [Required]
+        [EmailAddress]
+        public string Email { get; set; } = string.Empty;
+
+        [Required]
+        [MinLength(6)]
+        public string Password { get; set; } = string.Empty;
+
+        [Required]
+        [MinLength(6)]
+        public string ConfirmPassword { get; set; } = string.Empty;
+    }
+}

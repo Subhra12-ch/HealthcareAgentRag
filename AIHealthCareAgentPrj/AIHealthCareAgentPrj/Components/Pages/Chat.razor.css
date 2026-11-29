@@ -1,0 +1,89 @@
+.chat-page {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    /* fill the screen below the top bar; dvh follows mobile browser toolbars */
+    height: calc(100vh - 8rem);
+    height: calc(100dvh - 8rem);
+    min-height: 360px;
+}
+
+.chat-title {
+    margin: 0;
+    font-size: 1.75rem;
+}
+
+/* column-reverse keeps the newest message in view without JavaScript */
+.chat-messages {
+    flex: 1;
+    display: flex;
+    flex-direction: column-reverse;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: 1rem;
+    border: 1px solid #e3e6ef;
+    border-radius: 1rem;
+    background: #f8f9fc;
+}
+
+.chat-messages-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.chat-bubble {
+    max-width: 80%;
+    padding: 0.7rem 1rem;
+    border-radius: 1rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.chat-bubble-user {
+    align-self: flex-end;
+    background: rgb(5, 39, 103);
+    color: #fff;
+    border-bottom-right-radius: 0.25rem;
+}
+
+.chat-bubble-agent {
+    align-self: flex-start;
+    background: #fff;
+    color: #1b1f3b;
+    border: 1px solid #e3e6ef;
+    border-bottom-left-radius: 0.25rem;
+}
+
+.chat-typing {
+    font-style: italic;
+    color: #6b7088;
+}
+
+::deep .chat-input-form .btn {
+    min-width: 80px;
+}
+
+@media (max-width: 576px) {
+    .chat-page {
+        height: calc(100vh - 6rem);
+        height: calc(100dvh - 6rem);
+        gap: 0.5rem;
+    }
+
+    .chat-title {
+        font-size: 1.25rem;
+    }
+
+    .chat-messages {
+        padding: 0.6rem;
+        border-radius: 0.75rem;
+    }
+
+    .chat-bubble {
+        max-width: 90%;
+        font-size: 0.95rem;
+    }
+}

@@ -1,0 +1,75 @@
+@page "/chat"
+@using System.ComponentModel.DataAnnotations
+@using AIHealthCareAgentPrj.Services
+@inject UserSession UserSession
+@inject HealthcareAgentService AgentService
+@inject NavigationManager Navigation
+
+<PageTitle>AI Healthcare Chat</PageTitle>
+
+@if (!UserSession.IsAuthenticated)
+{
+    <h1>AI Healthcare Agent</h1>
+    <div class="alert alert-warning">Please sign in to access the chat.</div>
+    <a class="btn btn-primary" href="/signin">Go to Sign In</a>
+}
+else
+{
+    <div class="chat-page">
+        <h1 class="chat-title">AI Healthcare Agent</h1>
+
+        <div class="chat-messages">
+            <div class="chat-messages-inner">
+                @foreach (var item in AgentService.Messages)
+                {
+                    <div class="chat-bubble @(item.Role == "You" ? "chat-bubble-user" : "chat-bubble-agent")">@item.Text</div>
+                }
+                @if (AgentService.IsBusy)
+                {
+                    <div class="chat-bubble chat-bubble-agent chat-typing">Agent is typing...</div>
+                }
+            </div>
+        </div>
+
+        <EditForm Model="chatInput" OnValidSubmit="SendMessage" class="chat-input-form">
+            <DataAnnotationsValidator />
+
+            <div class="input-group">
+                <InputText class="form-control" @bind-Value="chatInput.Message" placeholder="Describe your symptoms or ask a health question..." autocomplete="off" />
+                <button class="btn btn-primary" type="submit" disabled="@AgentService.IsBusy">Send</button>
+            </div>
+        </EditForm>
+    </div>
+}
+
+@code {
+    private ChatInput chatInput = new();
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender && !UserSession.IsAuthenticated)
+        {
+            Navigation.NavigateTo("/signin");
+        }
+    }
+
+    private async Task SendMessage()
+    {
+        var userMessage = chatInput.Message.Trim();
+        if (string.IsNullOrWhiteSpace(userMessage))
+        {
+            return;
+        }
+
+        chatInput = new ChatInput();
+        var task = AgentService.SendMessageAsync(userMessage);
+        StateHasChanged();
+        await task;
+    }
+
+    private sealed class ChatInput
+    {
+        [Required]
+        public string Message { get; set; } = string.Empty;
+    }
+}

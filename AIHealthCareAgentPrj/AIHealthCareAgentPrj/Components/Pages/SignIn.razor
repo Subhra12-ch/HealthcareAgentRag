@@ -1,0 +1,64 @@
+@page "/signin"
+@using System.ComponentModel.DataAnnotations
+@using AIHealthCareAgentPrj.Services
+@inject AuthService AuthService
+@inject UserSession UserSession
+@inject NavigationManager Navigation
+
+<PageTitle>Sign In</PageTitle>
+
+<div class="auth-card">
+<h1>Sign in</h1>
+
+<EditForm Model="model" OnValidSubmit="HandleSignIn">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="mb-3">
+        <label class="form-label">Email</label>
+        <InputText class="form-control" @bind-Value="model.Email" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Password</label>
+        <InputText class="form-control" @bind-Value="model.Password" type="password" />
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(message))
+    {
+        <div class="alert @(isError ? "alert-danger" : "alert-success")">@message</div>
+    }
+
+    <button class="btn btn-primary" type="submit">Sign in</button>
+    <a class="btn btn-link" href="/register">Create account</a>
+</EditForm>
+</div>
+
+@code {
+    private SignInModel model = new();
+    private string? message;
+    private bool isError;
+
+    private async Task HandleSignIn()
+    {
+        var result = await AuthService.SignInAsync(model.Email, model.Password);
+        isError = !result.Success;
+        message = result.Message;
+
+        if (result.Success && result.User is not null)
+        {
+            UserSession.SignIn(result.User.Id, result.User.FullName, result.User.Email);
+            Navigation.NavigateTo("/chat");
+        }
+    }
+
+    private sealed class SignInModel
+    {
+        [Required]
+        [EmailAddress]
+        public string Email { get; set; } = string.Empty;
+
+        [Required]
+        public string Password { get; set; } = string.Empty;
+    }
+}
